@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ca" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Penjat dels Planetes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+    .animate-fadeIn { animation: fadeIn .4s ease-out both; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-100 via-pink-100 to-blue-100 text-slate-800 transition-colors duration-300 dark:bg-gray-900 dark:via-gray-900 dark:from-gray-950 dark:to-gray-800 dark:text-slate-100">
+  <!-- Capçalera -->
+  <header class="sticky top-0 z-10 backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/90 dark:bg-gray-900/70 border-b border-white/40 dark:border-white/10">
+    <div class="mx-auto w-full max-w-5xl px-4 py-3 flex items-center justify-between">
+      <h1 class="text-3xl md:text-4xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent select-none">🎯 Penjat dels Planetes</h1>
+      <div class="flex items-center gap-2">
+        <button id="toggle-dark" class="rounded-full px-3 py-2 text-sm font-semibold border border-slate-300/70 dark:border-white/15 bg-white dark:bg-gray-800 hover:shadow transition">
+          <span class="inline dark:hidden">🌙 Mode fosc</span>
+          <span class="hidden dark:inline">☀️ Mode clar</span>
+        </button>
+        <a href="#joc" class="rounded-full px-3 py-2 text-sm font-semibold border border-slate-300/70 dark:border-white/15 bg-white dark:bg-gray-800 hover:shadow transition">Anar al joc</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contingut principal -->
+  <main id="joc" class="mx-auto w-full max-w-5xl px-4 py-8">
+    <section class="grid lg:grid-cols-2 gap-6 items-start">
+      <!-- Targeta principal -->
+      <div class="bg-white/90 dark:bg-gray-800/70 border border-slate-200/80 dark:border-white/10 rounded-3xl p-6 md:p-8 shadow-xl animate-fadeIn">
+        <!-- Estat -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2 text-sm font-semibold rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-gray-800 px-3 py-1.5">
+            Errors: <span id="errors" class="ml-1 tabular-nums">0</span> / 6
+          </div>
+          <div class="flex items-center gap-2 text-sm font-semibold rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-gray-800 px-3 py-1.5">
+            Pista: Sistema Solar
+          </div>
+          <div class="flex items-center gap-2 text-sm font-semibold rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-gray-800 px-3 py-1.5">
+            <button id="btn-rendicio" class="hover:underline">🙈 Rendició</button>
+          </div>
+        </div>
+
+        <!-- Paraula -->
+        <div id="paraula" aria-live="polite" role="status" class="text-center tracking-[0.28em] font-black text-3xl md:text-5xl py-4 select-none"></div>
+
+        <!-- Penjat -->
+        <div class="flex justify-center py-2">
+          <canvas id="penjat" width="360" height="240" class="w-full max-w-xs md:max-w-sm rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-gray-900"></canvas>
+        </div>
+
+        <!-- Teclat -->
+        <div id="teclat" aria-label="Teclat de lletres" class="mt-4 grid grid-cols-8 sm:grid-cols-10 md:grid-cols-11 gap-2"></div>
+
+        <!-- Missatge i accions -->
+        <p id="missatge" aria-live="polite" class="min-h-[1.75rem] mt-4 text-center text-lg font-semibold"></p>
+        <div class="mt-2 flex items-center justify-center gap-3">
+          <button id="btn-nova" class="px-4 py-2 rounded-xl font-semibold border border-slate-300 dark:border-white/15 bg-white dark:bg-gray-800 hover:shadow-md transition">🔁 Nova paraula</button>
+        </div>
+      </div>
+
+      <!-- Ajuda / instruccions -->
+      <aside class="bg-white/90 dark:bg-gray-800/70 border border-slate-200/80 dark:border-white/10 rounded-3xl p-6 md:p-8 shadow-xl space-y-4">
+        <h2 class="text-xl font-bold">Com jugar</h2>
+        <ul class="list-disc pl-5 space-y-2 text-slate-700 dark:text-slate-200">
+          <li>Fes clic a les lletres o usa el <strong>teclat físic</strong>.</li>
+          <li>Disposes de <strong>6 intents</strong> abans que el penjat es completi.</li>
+          <li>Les lletres amb <em>accents</em> es compten igual (p. ex. <code class="px-1 rounded bg-slate-100 dark:bg-gray-900">O</code> encerta <code>Ó</code>).</li>
+          <li>Pots prémer <span class="font-semibold">Rendició</span> per revelar la solució.</li>
+        </ul>
+        <div class="rounded-2xl p-4 border border-slate-200 dark:border-white/10 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
+          <p class="text-sm">Consell: Prova primer les <strong>vocales</strong> i les lletres més freqüents (R, N, S, T…).</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-600 dark:text-slate-400 py-6">
+    <p>Joc creat amb ❤️ i Tailwind. Llicència <a class="underline hover:no-underline" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+  </footer>
+
+  <script>
+    // Mode fosc preferit
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem('penjat-theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      root.classList.add('dark');
+    }
+    document.getElementById('toggle-dark').addEventListener('click', ()=>{
+      root.classList.toggle('dark');
+      localStorage.setItem('penjat-theme', root.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // ----- Lògica del joc (sense canvis de mecànica) -----
+    const paraules = ["MERCURI", "VENUS", "TERRA", "MART", "JUPITER", "SATURN", "URANUS", "NEPTU", "PLUTÓ"]; // inclou diacrític
+    const lletres = "ABCDEFGHIJKLMNOPQRSTUVWXYZÇ".split("");
+    const maxErrors = 6;
+    let paraulaSecreta = "";
+    let estat = [];
+    let errors = 0;
+
+    const elParaula = document.getElementById("paraula");
+    const elTeclat = document.getElementById("teclat");
+    const elErrors = document.getElementById("errors");
+    const elMissatge = document.getElementById("missatge");
+    const canvas = document.getElementById('penjat');
+    const ctx = canvas.getContext('2d');
+
+    function dibuixaBase(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = getComputedStyle(document.body).color; // adapta al tema
+      // Terra
+      ctx.beginPath(); ctx.moveTo(20,220); ctx.lineTo(340,220); ctx.stroke();
+      // Pal
+      ctx.beginPath(); ctx.moveTo(80,220); ctx.lineTo(80,30); ctx.lineTo(220,30); ctx.lineTo(220,60); ctx.stroke();
+    }
+    function dibuixaFigura(pass){
+      ctx.strokeStyle = getComputedStyle(document.body).color;
+      if(pass>=1){ ctx.beginPath(); ctx.arc(220,85,20,0,Math.PI*2); ctx.stroke(); }
+      if(pass>=2){ ctx.beginPath(); ctx.moveTo(220,105); ctx.lineTo(220,150); ctx.stroke(); }
+      if(pass>=3){ ctx.beginPath(); ctx.moveTo(220,120); ctx.lineTo(195,135); ctx.stroke(); }
+      if(pass>=4){ ctx.beginPath(); ctx.moveTo(220,120); ctx.lineTo(245,135); ctx.stroke(); }
+      if(pass>=5){ ctx.beginPath(); ctx.moveTo(220,150); ctx.lineTo(200,180); ctx.stroke(); }
+      if(pass>=6){ ctx.beginPath(); ctx.moveTo(220,150); ctx.lineTo(240,180); ctx.stroke(); }
+    }
+
+    function novaPartida(){
+      paraulaSecreta = paraules[Math.floor(Math.random()*paraules.length)];
+      estat = Array.from(paraulaSecreta).map(ch => ch === ' ' ? ' ' : '_');
+      errors = 0;
+      elErrors.textContent = errors;
+      elMissatge.textContent = '';
+      mostraParaula();
+      creaTeclat();
+      dibuixaBase();
+    }
+
+    function mostraParaula(){ elParaula.textContent = estat.join(' '); }
+
+    function creaTeclat(){
+      elTeclat.innerHTML = '';
+      lletres.forEach(l => {
+        const b = document.createElement('button');
+        b.className = 'select-none text-base md:text-lg font-semibold px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-gray-800 hover:shadow active:scale-[.98] transition disabled:opacity-40 disabled:cursor-not-allowed';
+        b.textContent = l;
+        b.setAttribute('aria-label', `Lletra ${l}`);
+        b.onclick = () => seleccionaLletra(l, b);
+        elTeclat.appendChild(b);
+      });
+      // Suport teclat físic
+      window.onkeydown = (e)=>{
+        const k = e.key?.toUpperCase();
+        if(lletres.includes(k)){
+          const boto = [...document.querySelectorAll('#teclat button')].find(x=>x.textContent===k && !x.disabled);
+          if(boto) seleccionaLletra(k, boto);
+        }
+      };
+      document.getElementById('btn-rendicio').onclick = rendicio;
+      document.getElementById('btn-nova').onclick = reinicia;
+    }
+
+    function normalitzaComparacio(a,b){
+      // compara gestionant diacrítics perquè "PLUTÓ" pugui endevinar-se amb "O"
+      return a.normalize('NFD').replace(/\p{Diacritic}/gu,'') === b.normalize('NFD').replace(/\p{Diacritic}/gu,'');
+    }
+
+    function seleccionaLletra(lletra, boto){
+      boto.disabled = true;
+      let encert = false;
+      for(let i=0;i<paraulaSecreta.length;i++){
+        if(normalitzaComparacio(paraulaSecreta[i], lletra)){
+          estat[i] = paraulaSecreta[i];
+          encert = true;
+        }
+      }
+      if(!encert){
+        errors++; elErrors.textContent = errors; dibuixaBase(); dibuixaFigura(errors);
+      }
+      comprovaFinal();
+      mostraParaula();
+    }
+
+    function comprovaFinal(){
+      if(!estat.includes('_')){
+        elMissatge.textContent = `✅ Has guanyat! Era ${paraulaSecreta}`;
+        desactivaTeclat();
+      } else if(errors >= maxErrors){
+        elMissatge.textContent = `❌ Has perdut! Era ${paraulaSecreta}`;
+        desactivaTeclat();
+        dibuixaFigura(maxErrors);
+      }
+    }
+
+    function desactivaTeclat(){ document.querySelectorAll('#teclat button').forEach(b=> b.disabled = true); }
+
+    function rendicio(){
+      estat = Array.from(paraulaSecreta);
+      mostraParaula();
+      elMissatge.textContent = `👀 Solució mostrada: ${paraulaSecreta}`;
+      desactivaTeclat();
+    }
+
+    function reinicia(){ novaPartida(); }
+
+    // Inicia
+    novaPartida();
+  </script>
+</body>
+</html>
